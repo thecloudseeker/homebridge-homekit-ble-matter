@@ -1,4 +1,10 @@
 # Changelog
+## 1.0.0
+
+* Stable: the configuration and the way devices appear in Matter stay as they are; a change that breaks either would be 2.0.0.
+* Fixed: a button press or fast update broadcast in the two seconds after scanning restarted (which it does after every connection) was dropped. It's now passed on; a copy BlueZ replays from its cache is still recognised by its sequence number and ignored.
+* A device whose Bluetooth properties can't be watched is now noted in the debug log instead of skipped without a trace.
+
 ## 0.3.2
 
 * Fixed: the child bridge could crash and restart when a device dropped out of Bluetooth range right after being heard (`interface not found in proxy object: org.freedesktop.DBus.Properties`). The device is now picked up again the next time it's heard.

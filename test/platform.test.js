@@ -416,6 +416,56 @@ test("cache replays right after a scan start don't trigger pairing; the first li
   assert.equal(api.matter.accessories.size, 1);
 });
 
+test("a fast update right after scanning resumes still arrives, but only for a sensor that had one this run", (t) => {
+  const { encryptNotification } = require("../lib/broadcast");
+  const { platform, api } = setup(t, { withNoble: true });
+  api.emit("didFinishLaunching");
+  const noble = platform.hap.noble;
+  const fakeSensor = (hex, lastBroadcastGsn) => {
+    const sensor = {
+      advertisingId: Buffer.from(hex, "hex"),
+      lastBroadcastGsn,
+      received: 0,
+      handleBroadcast() {
+        sensor.received += 1;
+      },
+      handlePresence() {},
+      stop() {},
+    };
+    return sensor;
+  };
+  const seen = fakeSensor("412114E5C225", 40);
+  const fresh = fakeSensor("412114E5C226", null);
+  platform.sensors = new Map([
+    ["seen", seen],
+    ["fresh", fresh],
+  ]);
+  const notify = (sensor) =>
+    noble.emit("discover", {
+      id: sensor === seen ? "a" : "b",
+      advertisement: {
+        manufacturerData: encryptNotification(
+          Buffer.alloc(32),
+          sensor.advertisingId,
+          41,
+          11,
+          Buffer.alloc(8),
+        ),
+      },
+    });
+
+  // Scanning just restarted (after a connection): BlueZ may be replaying.
+  noble.emit("scanStart");
+  notify(seen);
+  notify(fresh);
+  assert.equal(seen.received, 1, "its GSN check drops a stale copy");
+  assert.equal(fresh.received, 0, "nothing to tell a stale copy apart by");
+
+  t.mock.timers.tick(3000);
+  notify(fresh);
+  assert.equal(fresh.received, 1);
+});
+
 test("after registration, state is only sent once Homebridge had time to finish replacing the device", async (t) => {
   const { platform, api, device } = setup(t);
   api.emit("didFinishLaunching");

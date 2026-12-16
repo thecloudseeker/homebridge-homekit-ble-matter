@@ -4,11 +4,10 @@
 is stable, and every known rough edge is either fixed or knowingly accepted and
 documented.
 
-**Where we are (0.3.0):** one Qingping CGG1H, paired and exposed over Matter
+**Where we are (1.0.0):** one Qingping CGG1H, paired and exposed over Matter
 to IKEA Dirigera and Apple Home, on a Raspberry Pi 5, sharing the Bluetooth
-adapter with two other BLE plugins. Running since 2026-09-26. Only the weeks of
-unattended running are left for 1.0, plus running 0.3.0's controllable
-devices on real hardware.
+adapter with two other BLE plugins. Running since 2026-09-26; without a crash
+or restart since 0.3.2 (2026-11-06).
 
 ## 0.1.0 — first stable release (released)
 
@@ -125,21 +124,22 @@ Same code as 0.1.0-beta.11, released after two days of real use:
   so the 3-second wait only applies on 2.4. Remove it entirely once the
   minimum Homebridge is 2.5.
 
-## 1.0.0 — criteria
+## 1.0.0 — stable (released)
 
-- [ ] **2–4 weeks** of continuous operation without manual intervention
+- [x] **Weeks** of continuous operation without manual intervention
 - [x] Tested with **two Matter controllers**: IKEA Dirigera and Apple Home
 - [x] Pairing removal and adapter selection shipped; no configuration changes planned
 - [x] README covers supported devices, setup, troubleshooting and known limitations
 - [x] Scope stated: HomeKit Bluetooth sensors and controllable devices;
   garage doors, security systems, humidifiers and TVs are not supported
-- [ ] Controllable devices run on real hardware
 
 Optional around 1.0: apply for **Homebridge Verified** (config schema, no
 postinstall scripts, proper error handling — mostly in place already).
 
 ## After 1.0
 
+- Run the controllable devices on real hardware (a Bluetooth-only plug or
+  light)
 - A Homebridge UI page listing nearby HomeKit Bluetooth devices with their
   DeviceID, instead of reading it from the log
 - Offer the broadcast notification support upstream to hap-controller

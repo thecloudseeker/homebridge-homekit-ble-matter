@@ -461,7 +461,13 @@ test("a device BlueZ removes while it's being watched doesn't end the process", 
       };
     },
   };
-  guardDbusBinding({ _bindings: bindings, emit() {} });
+  const warnings = [];
+  guardDbusBinding({
+    _bindings: bindings,
+    emit(event, message) {
+      if (event === "warning") warnings.push(message);
+    },
+  });
 
   const unhandled = [];
   const onUnhandled = (error) => unhandled.push(error);
@@ -475,5 +481,11 @@ test("a device BlueZ removes while it's being watched doesn't end the process", 
     process.off("unhandledRejection", onUnhandled);
   }
   assert.deepEqual(unhandled, []);
-  assert.equal(bindings._scanPropsListeners.size, 0, "watched again later");
+  assert.equal(
+    bindings._scanPropsListeners.size,
+    0,
+    "a removed device isn't watched",
+  );
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /Watching a device skipped: interface not found/);
 });
